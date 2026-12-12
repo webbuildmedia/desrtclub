@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DESRT CLUB</title>
+<meta name="claude:search" content="Online store for DESRT CLUB, a Vegas-born, Utah-based college streetwear brand. Oversized hoodies, washed sweatpants, zip ups, shweats and tees for BYU and Utah float in a slowly spinning orbit on a light grey field with animated film grain and an Instagram carousel, with a grid view, a frosted glass menu, product cards with size and colour, and a bag drawer. Looks like a minimal streetwear web store.">
+<link rel="icon" href="img/logo.png" type="image/png">
+<meta name="description" content="DESRT CLUB. Vegas-born, Utah-based college streetwear. Oversized hoodies, washed sweatpants, zip ups, shweats and tees for BYU and Utah.">
+<meta property="og:title" content="DESRT CLUB"><meta property="og:description" content="Vegas-born, Utah-based college streetwear."><meta property="og:image" content="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter+Tight:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, sunny, streetwear; the pieces do the talking
+   IDEA: a floating orbit of hoodies and sweats over a desert at golden hour
+   PICTURE: the product cloud on a grainy sand field with one blurred sunset glow
+   COLOUR and TYPE: sand field, terracotta glow, ink #1a1512, glass creams; graffiti logo object, Inter Tight caps, DM Mono labels
+   LAYOUT: full screen stage, round glass buttons in the corners, glass panels for menu, product, bag */
+:root{color-scheme:light;--bg:#dcdcdc;--sphere:#8a8a8a;--sphere-a:.42;--ink:#141414;--glass:rgba(255,255,255,.6);--line:rgba(20,20,20,.08);--dark:#1c1c1c;--shadow:rgba(0,0,0,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight","Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.caps{text-transform:uppercase;font-weight:700;letter-spacing:.06em;font-size:12.5px}
+.mono{font-family:"DM Mono",ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.field{position:fixed;inset:0;z-index:0;pointer-events:none;background:var(--bg);transition:background-color .7s ease}
+body[data-view=grid] .sphere,body[data-view=pv] .sphere{opacity:0}
+body[data-team=utah]{--bg:#e6c9c6;--sphere:#d12b2b;--sphere-a:.75}
+body[data-team=byu]{--bg:#c5cfe8;--sphere:#1c3fd8;--sphere-a:.75}
+.field .sphere{position:absolute;left:50%;top:52%;width:min(96vw,900px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+ background:var(--sphere);opacity:var(--sphere-a);filter:blur(34px);transition:background-color .7s ease,opacity .7s ease;
+ -webkit-mask-image:radial-gradient(circle at 50% 48%,#000 0 34%,rgba(0,0,0,.75) 50%,rgba(0,0,0,.3) 63%,transparent 74%);mask-image:radial-gradient(circle at 50% 48%,#000 0 34%,rgba(0,0,0,.75) 50%,rgba(0,0,0,.3) 63%,transparent 74%)}
+.grain{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;mix-blend-mode:hard-light;opacity:.55}
+.top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:18px max(4vw,18px);pointer-events:none}
+.top>*{pointer-events:auto}
+.logo{display:flex;align-items:center;gap:12px;padding:4px 0;background:none;font-family:Syncopate,sans-serif;font-weight:700;font-size:clamp(11px,1.4vw,13px);letter-spacing:.32em;color:#fff;text-shadow:0 1px 0 var(--shadow),0 6px 18px var(--shadow)}
+.logo img{height:clamp(34px,4.4vw,48px);width:auto;filter:drop-shadow(0 4px 10px var(--shadow))}
+.btns{display:flex;gap:10px}
+.rb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,250,241,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 6px 18px var(--shadow);position:relative}
+.rb svg{width:18px;height:18px}
+.rb .n{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:var(--ink);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.rb .n:empty{display:none}
+.dock{position:fixed;left:max(4vw,18px);bottom:22px;z-index:30;display:flex;gap:10px}
+.rb[aria-pressed=true]{background:#fff}
+.note{position:fixed;right:max(4vw,18px);bottom:30px;z-index:30;font-family:"DM Mono",monospace;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(20,20,20,.55)}
+</style>
+<div class="field" aria-hidden="true"><div class="sphere"></div></div>
+<canvas class="grain" id="grain" aria-hidden="true"></canvas>
+<header class="top">
+ <button class="logo" id="home" aria-label="DESRT CLUB home"><img src="img/logo.png" alt=""></button>
+ <div class="btns">
+  <button class="rb" id="menuBtn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path id="menuIco" d="M12 5v14M5 12h14"/></svg></button>
+  <button class="rb" id="bagBtn" aria-label="Bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.2 11h10.4l2-8H6.4"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span class="n" id="bagN"></span></button>
+ </div>
+</header>
+<nav class="dock" aria-label="View">
+ <button class="rb" id="vOrbit" aria-label="Orbit view" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.4"/><path d="M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/></svg></button>
+ <button class="rb" id="vGrid" aria-label="Grid view" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.5" cy="8.5" r="1.7"/><circle cx="15.5" cy="8.5" r="1.7"/><circle cx="8.5" cy="15.5" r="1.7"/><circle cx="15.5" cy="15.5" r="1.7"/></svg></button>
+</nav>
+<div class="note" id="note">Vegas-born · Utah-based</div>
+
+<style>
+.orbit{position:fixed;inset:0;z-index:5;touch-action:none;cursor:grab}
+.orbit.drag{cursor:grabbing}
+.it{position:absolute;left:0;top:0;width:clamp(84px,10vw,128px);height:clamp(84px,10vw,128px);margin:calc(clamp(84px,10vw,128px)/-2) 0 0 calc(clamp(84px,10vw,128px)/-2);will-change:transform,filter,opacity;background:none;padding:0;transition:filter .35s linear,opacity .35s linear}
+.it img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 10px 14px var(--shadow))}
+.it .tag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;opacity:0;transition:opacity .2s;background:rgba(248,250,255,.9);padding:5px 10px;border-radius:20px}
+.it:hover .tag,.it:focus-visible .tag{opacity:1}
+.core{position:absolute;left:0;top:0;width:clamp(170px,22vw,280px);height:clamp(170px,22vw,280px);margin:calc(clamp(170px,22vw,280px)/-2) 0 0 calc(clamp(170px,22vw,280px)/-2);padding:0;background:none;will-change:transform;filter:drop-shadow(0 22px 30px var(--shadow)) drop-shadow(0 2px 0 rgba(255,255,255,.35))}
+.core img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.hint{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:6;color:rgba(20,20,20,.55);pointer-events:none}
+@media(max-width:600px){.core{width:176px;height:176px;margin:-88px 0 0 -88px}.it{width:92px;height:92px;margin:-46px 0 0 -46px}.note{display:none}.hint{bottom:auto;top:84px;white-space:nowrap;font-size:10.5px}.top{padding:14px 16px}.logo img{height:30px}.dock{left:16px;bottom:max(18px,env(safe-area-inset-bottom))}}
+</style>
+<main id="orbit" class="orbit" aria-label="Product orbit"></main>
+<div class="hint mono" id="hint">Drag to spin · scroll to zoom · tap to shop</div>
+
+<style>
+.grid{position:relative;z-index:5;display:none;padding:110px max(4vw,18px) 120px;max-width:1240px;margin:0 auto}
+.grid.on{display:block}
+.ghead{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+.chip{padding:10px 16px;border-radius:22px;background:rgba(248,250,255,.55);min-height:40px}
+.chip[aria-pressed=true]{background:#fff}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 22px}
+.card{text-align:center;background:none;padding:0;position:relative}
+.card .im{aspect-ratio:1;display:grid;place-items:center}
+.card img{width:88%;height:88%;object-fit:contain;transition:transform .25s;filter:drop-shadow(0 12px 16px var(--shadow))}
+.card:hover img{transform:translateY(-4px) scale(1.03)}
+.card .nm{margin-top:10px;line-height:1.25}
+.card .pr{font-weight:600;font-size:13.5px;color:rgba(20,23,28,.75);margin-top:3px}
+.so{position:absolute;top:-6px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:5px 10px;border-radius:14px;font-size:10.5px}
+.social{margin-top:90px}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:14px;margin-bottom:16px}
+.shead a{color:inherit;text-decoration:none;font-size:clamp(22px,4vw,40px);letter-spacing:.02em}
+.shead a u{text-decoration:none;border-bottom:3px solid currentColor}
+.shead a:hover u{border-color:transparent}
+.shead .mono{color:rgba(20,20,20,.55)}
+.reel{position:relative;overflow:hidden;margin:0 calc(-1 * max(4vw,18px));mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.track{display:flex;gap:14px;width:max-content;padding:0 7px;animation:reel 70s linear infinite;will-change:transform}
+.reel:hover .track{animation-play-state:paused}
+@keyframes reel{to{transform:translateX(-50%)}}
+.track a{display:block;flex:none;width:clamp(200px,22vw,290px);aspect-ratio:4/5;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.35);box-shadow:0 14px 30px var(--shadow)}
+.track img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.track a:hover img{transform:scale(1.04)}
+.slinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.slinks .pill{width:auto;min-width:150px;gap:18px;text-decoration:none;color:inherit}
+@media(max-width:600px){.shead{flex-direction:column;align-items:flex-start;gap:4px}.shead a{font-size:26px}.track a{width:64vw}.social{margin-top:60px}}
+@media (prefers-reduced-motion:reduce){.track{animation:none}.reel{overflow-x:auto}}
+.foot{margin-top:80px;display:flex;flex-wrap:wrap;gap:18px 26px;padding-top:24px;border-top:1px solid var(--line)}
+.foot button,.foot a{min-height:44px;color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:900px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}.look{grid-template-columns:1fr}}
+</style>
+<section class="grid" id="grid" aria-label="All products">
+ <div class="ghead" id="chips"></div>
+ <div class="cards" id="cards"></div>
+ <section class="social" aria-label="DESRT CLUB on Instagram">
+  <div class="shead"><a class="caps" href="https://www.instagram.com/desrtclub" target="_blank" rel="noopener">Follow <u>@desrtclub</u></a><span class="mono">Worn by the club</span></div>
+  <div class="reel" id="reel"><div class="track" id="track"></div></div>
+  <div class="slinks">
+   <a class="pill mono" href="https://www.instagram.com/desrtclub" target="_blank" rel="noopener"><span>Instagram</span><span>↗</span></a>
+   <a class="pill mono" href="https://x.com/desrtclub" target="_blank" rel="noopener"><span>X</span><span>↗</span></a>
+   <a class="pill mono" href="https://www.linkedin.com/company/desrt/" target="_blank" rel="noopener"><span>LinkedIn</span><span>↗</span></a>
+  </div>
+ </section>
+ <div class="foot">
+  <button class="mono" data-open="faq">FAQ</button>
+  <button class="mono" data-open="join">Join the list</button>
+  <button class="mono" data-open="contact">Contact</button>
+  <button class="mono" data-open="returns">Returns</button>
+  <a class="mono" href="https://www.instagram.com/desrtclub" target="_blank" rel="noopener">Instagram</a>
+  <span class="mono" style="margin-left:auto;align-self:center;color:rgba(20,23,28,.6)">© 2026 DESRT CLUB</span>
+ </div>
+</section>
+
+<style>
+.glass{background:var(--glass);backdrop-filter:blur(26px) saturate(1.3);-webkit-backdrop-filter:blur(26px) saturate(1.3);border:1px solid rgba(255,255,255,.7);box-shadow:0 20px 60px var(--shadow)}
+.menu{position:fixed;top:76px;right:max(4vw,18px);z-index:40;width:min(300px,calc(100vw - 36px));border-radius:22px;padding:14px 18px;display:none;max-height:calc(100vh - 100px);overflow:auto}
+.menu.on{display:block}
+.menu button{display:block;width:100%;text-align:left;min-height:38px;padding:8px 0}
+.menu .sub{padding-left:14px;font-family:"DM Mono",monospace;font-weight:400;letter-spacing:.14em;font-size:11.5px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+</style>
+<nav class="menu glass" id="menu" aria-label="Shop menu"></nav>
+
+<style>
+.pv{position:fixed;inset:0;z-index:20;display:none;overflow:auto;padding:84px 18px 40px}
+.pv.on{display:block}
+.pv .stage{height:min(52vh,520px);display:grid;place-items:center;position:relative}
+.pv .stage img{max-width:min(78vw,520px);max-height:100%;object-fit:contain;animation:fl 5s ease-in-out infinite;filter:drop-shadow(0 26px 30px var(--shadow))}
+@keyframes fl{50%{transform:translateY(-10px)}}
+.thumbs{display:flex;justify-content:center;gap:8px;margin-top:6px;align-items:center}
+.thumbs .lbl{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(20,20,20,.6);margin:0 8px;min-width:46px;text-align:center}
+.pv .stage .arr{position:absolute;top:50%;transform:translateY(-50%);z-index:2}
+.pv .stage .arr.l{left:max(2vw,6px)}.pv .stage .arr.r{right:max(2vw,6px)}
+.pv .stage img.flip{animation:flip .32s ease}
+@keyframes flip{0%{opacity:0;transform:scale(.96)}100%{opacity:1;transform:none}}
+.thumbs button{width:52px;height:52px;border-radius:14px;background:rgba(255,250,241,.55);padding:4px}
+.thumbs button[aria-pressed=true]{background:#fff}
+.thumbs img{width:100%;height:100%;object-fit:contain}
+.pc{max-width:600px;margin:10px auto 0;border-radius:26px;padding:20px}
+.pc h1{margin:0;font-size:clamp(20px,3vw,24px);line-height:1.1;text-transform:uppercase;font-weight:700;letter-spacing:.01em}
+.row1{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.row1 .pr{font-weight:700;white-space:nowrap}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.pill{min-height:46px;border-radius:24px;background:rgba(255,255,255,.66);display:flex;align-items:center;justify-content:space-between;padding:0 18px;width:100%;text-align:left}
+.pill select{border:0;background:transparent;font-family:"DM Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;text-align:right;cursor:pointer;min-height:44px}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:12px;vertical-align:-4px;box-shadow:0 0 0 1px rgba(0,0,0,.08) inset}
+.info{display:none;margin:14px 4px 0;color:rgba(26,21,18,.78);font-size:15.5px}
+.info.on{display:block}
+.info ul{margin:8px 0 0;padding-left:18px}
+.add{margin-top:12px;width:100%;min-height:50px;border-radius:26px;background:var(--dark);color:#fff}
+.add:hover{background:var(--ink)}
+.add[disabled]{opacity:.55;cursor:default}
+.pre{margin:10px 4px 0;font-size:13.5px;color:rgba(26,21,18,.62);text-align:center}
+.more{max-width:600px;margin:12px auto 0;border-radius:22px;padding:0 20px}
+.more>button{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center}
+.mlist{display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:18px}
+.mlist.on{display:grid}
+.mlist button{padding:0;text-align:center;font-size:11px}
+.mlist img{width:100%;aspect-ratio:1;object-fit:contain}
+@media(max-width:600px){.pills{grid-template-columns:1fr}.mlist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="pv" id="pv" aria-label="Product"></section>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(20,23,28,.18);display:none}
+.scrim.on{display:block}
+.bag{position:fixed;top:12px;right:12px;bottom:12px;z-index:60;width:min(420px,calc(100vw - 24px));border-radius:26px;padding:22px;display:none;flex-direction:column}
+.bag.on{display:flex}
+.bh{display:flex;justify-content:space-between;align-items:center}
+.lines{flex:1;overflow:auto;margin:16px 0;display:flex;flex-direction:column;gap:12px}
+.ln{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;background:rgba(255,255,255,.5);border-radius:18px;padding:8px}
+.ln img{width:72px;height:72px;object-fit:contain}
+.ln .q{display:flex;align-items:center;gap:6px;margin-top:4px}
+.ln .q button{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.8)}
+.empty{margin:auto;text-align:center;color:rgba(26,21,18,.6)}
+.tot{display:flex;justify-content:space-between;font-weight:700;margin:4px 0}
+.small{font-size:13.5px;color:rgba(26,21,18,.62)}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;border-radius:26px;padding:24px;display:none}
+.modal.on{display:block}
+.modal h2{margin:0 0 6px;font-size:22px;line-height:1.15}
+.modal label{display:block;margin-top:14px;font-size:13.5px;font-weight:600}
+.modal input,.modal textarea{width:100%;margin-top:6px;border:0;border-radius:16px;background:rgba(255,255,255,.75);padding:12px 14px;font-size:16px}
+.modal textarea{min-height:110px;resize:vertical}
+.x{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.7);display:grid;place-items:center;font-size:20px;line-height:1}
+.faqg{margin-top:18px}
+.faqg h3{margin:0 0 8px}
+.faqg details{background:rgba(255,255,255,.55);border-radius:16px;padding:12px 16px;margin-bottom:8px}
+.faqg summary{cursor:pointer;font-weight:600}
+.faqg p{margin:8px 0 2px;color:rgba(26,21,18,.75)}
+.ok{display:none;margin-top:14px;padding:12px 16px;border-radius:16px;background:#fff}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="bag glass" id="bag" aria-label="Bag">
+ <div class="bh"><span class="caps">Bag</span><button class="x" data-close aria-label="Close bag">×</button></div>
+ <div class="lines" id="lines"></div>
+ <div id="bagFoot">
+  <div class="tot"><span>Subtotal</span><span id="sub">$0.00 USD</span></div>
+  <p class="small" style="margin:2px 0 0">Shipping and taxes are calculated at checkout. Orders usually arrive in 13 to 20 days and tracking is emailed when they ship.</p>
+  <a class="add caps" id="checkout" href="#" style="display:grid;place-items:center;text-decoration:none;margin-top:12px">Checkout</a>
+ </div>
+</aside>
+<div class="modal glass" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"></div>
+
+<script>
+/* animated film grain: 8 pre-rendered noise tiles, swapped at 12 fps with random offsets */
+{
+const cv=document.getElementById('grain'),cx=cv.getContext('2d',{alpha:true});
+const T=256,tiles=[],dpr=Math.min(2,devicePixelRatio||1);
+for(let k=0;k<8;k++){const c=document.createElement('canvas');c.width=c.height=T;const g=c.getContext('2d'),im=g.createImageData(T,T),d=im.data;
+ for(let i=0;i<d.length;i+=4){const v=128+(Math.random()*2-1)*(Math.random()<.06?100:52);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+ g.putImageData(im,0,0);tiles.push(cx.createPattern(c,'repeat'))}
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let last=0;
+function size(){cv.width=Math.ceil(innerWidth*dpr);cv.height=Math.ceil(innerHeight*dpr)}
+size();addEventListener('resize',size);
+function tick(t){
+ if(t-last>115){last=t;const p=tiles[(Math.random()*tiles.length)|0];cx.save();cx.globalAlpha=last?.62:1;cx.translate((Math.random()*T)|0,(Math.random()*T)|0);cx.fillStyle=p;cx.fillRect(-T,-T,cv.width+T,cv.height+T);cx.restore();
+  cx.fillStyle='rgba(128,128,128,'+(Math.random()*.03).toFixed(3)+')';cx.fillRect(0,0,cv.width,cv.height)}
+ if(!still)requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+}
+{
+const IMG='img/';
+const P=[{"id":"byu-zip-up-1","n":"BYU Zip Up","p":80,"s":"BYU","t":"Zip Ups","img":"byu-zip-up-1-1","back":"byu-zip-up-1-2","sizes":["S","M","L","XL","2XL"],"col":["Heather Gray","#b9b7b4"],"d":"Heather grey with the big BYU letters down the front. Loose fit full zip hoodie in heavyweight knit cotton. Drop shoulders, big front pockets, built for the walk to class and the walk home.","f":["480 gsm heavyweight cotton","Loose fit, drop shoulder","Full zip with pockets","Unisex, S to 2XL"],"so":false},{"id":"u-of-u-zip-up","n":"U of U Zip Up","p":80,"s":"Utah","t":"Zip Ups","img":"u-of-u-zip-up-1","back":"u-of-u-zip-up-2","sizes":["S","M","L","XL","2XL"],"col":["Heather Gray","#b9b7b4"],"d":"Heather grey with the small U of U chest hit. Loose fit full zip hoodie in heavyweight knit cotton. Drop shoulders, big front pockets, built for the walk to class and the walk home.","f":["480 gsm heavyweight cotton","Loose fit, drop shoulder","Full zip with pockets","Unisex, S to 2XL"],"so":false},{"id":"washed-blue-byu-hoodie","n":"Washed Blue BYU Hoodie","p":85,"s":"BYU","t":"Hoodies","img":"washed-blue-byu-hoodie-1","back":"washed-blue-byu-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Washed Blue","#5b6f8c"],"d":"Vintage washed blue with a puff BYU chest print. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"washed-blue-y-sweatpants","n":"Washed Blue Y Sweatpants","p":85,"s":"BYU","t":"Sweatpants","img":"washed-blue-y-sweatpants-1","back":"washed-blue-y-sweatpants-2","sizes":["S","M","L","XL","2XL"],"col":["Washed Blue","#5b6f8c"],"d":"Vintage washed blue with the Y down the leg. Barrel leg sweatpants with a fleece lining, drawstring waist and slash pockets. Relaxed through the leg with a clean straight hem.","f":["Barrel leg, relaxed fit","Fleece lined heavyweight knit","Drawstring waist, slash pockets","Unisex, S to 2XL"],"so":true},{"id":"washed-blue-cougars-hoodie","n":"Washed Blue Cougars Hoodie","p":85,"s":"BYU","t":"Hoodies","img":"washed-blue-cougars-hoodie-1","back":"washed-blue-cougars-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Washed Blue","#5b6f8c"],"d":"Vintage washed blue with the COUGARS arch. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"washed-grey-cougars-hoodie","n":"Washed Grey Cougars Hoodie","p":85,"s":"BYU","t":"Hoodies","img":"washed-grey-cougars-hoodie-1","back":"washed-grey-cougars-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Light Gray","#cfcdc9"],"d":"Vintage washed grey with the COUGARS arch. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"washed-grey-byu-sweatpants","n":"Washed Grey BYU Sweatpants","p":85,"s":"BYU","t":"Sweatpants","img":"washed-grey-byu-sweatpants-1","back":"washed-grey-byu-sweatpants-2","sizes":["S","M","L","XL","2XL"],"col":["Light Gray","#cfcdc9"],"d":"Vintage washed grey with BYU down the leg. Barrel leg sweatpants with a fleece lining, drawstring waist and slash pockets. Relaxed through the leg with a clean straight hem.","f":["Barrel leg, relaxed fit","Fleece lined heavyweight knit","Drawstring waist, slash pockets","Unisex, S to 2XL"],"so":false},{"id":"washed-grey-utes-hoodie","n":"Washed Grey Utes Hoodie","p":85,"s":"Utah","t":"Hoodies","img":"washed-grey-utes-hoodie-1","back":"washed-grey-utes-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Light Gray","#cfcdc9"],"d":"Vintage washed grey with the UTES arch in red. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"washed-grey-u-of-u-sweatpants","n":"Washed Grey U of U Sweatpants","p":85,"s":"Utah","t":"Sweatpants","img":"washed-grey-u-of-u-sweatpants-1","back":"washed-grey-u-of-u-sweatpants-2","sizes":["S","M","L","XL","2XL"],"col":["Light Gray","#cfcdc9"],"d":"Vintage washed grey with the interlocking U. Barrel leg sweatpants with a fleece lining, drawstring waist and slash pockets. Relaxed through the leg with a clean straight hem.","f":["Barrel leg, relaxed fit","Fleece lined heavyweight knit","Drawstring waist, slash pockets","Unisex, S to 2XL"],"so":false},{"id":"washed-red-utah-hoodie-1","n":"Washed Red Utah Hoodie","p":85,"s":"Utah","t":"Hoodies","img":"washed-red-utah-hoodie-1-1","back":"washed-red-utah-hoodie-1-2","sizes":["S","M","L","XL","2XL"],"col":["Washed Red","#c9473a"],"d":"Vintage washed red with UTAH across the chest. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"washed-red-u-sweatpants-1","n":"Washed Red U Sweatpants","p":85,"s":"Utah","t":"Sweatpants","img":"washed-red-u-sweatpants-1-1","back":"washed-red-u-sweatpants-1-2","sizes":["S","M","L","XL","2XL"],"col":["Washed Red","#c9473a"],"d":"Vintage washed red with the interlocking U on the hip. Barrel leg sweatpants with a fleece lining, drawstring waist and slash pockets. Relaxed through the leg with a clean straight hem.","f":["Barrel leg, relaxed fit","Fleece lined heavyweight knit","Drawstring waist, slash pockets","Unisex, S to 2XL"],"so":false},{"id":"y-mountain-hoodie","n":"Y Mountain Hoodie","p":80,"s":"BYU","t":"Hoodies","img":"y-mountain-hoodie-1","back":"y-mountain-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Navy Blue","#1c2740"],"d":"Navy 520 gsm heavy knit with the BYU arch. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"cropped-utes-hoodie","n":"Cropped Utes Hoodie","p":80,"s":"Utah","t":"Hoodies","img":"cropped-utes-hoodie-1","back":"cropped-utes-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Flower Gray","#c9c6c0"],"d":"Cropped boxy cut in flower grey with the UTES arch. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"u-of-u-sweatpants","n":"U of U Sweatpants","p":80,"s":"Utah","t":"Sweatpants","img":"u-of-u-sweatpants-1","back":"u-of-u-sweatpants-2","sizes":["S","M","L","XL","2XL"],"col":["Flower Gray","#c9c6c0"],"d":"Flower grey with the interlocking U on the hip. Barrel leg sweatpants with a fleece lining, drawstring waist and slash pockets. Relaxed through the leg with a clean straight hem.","f":["Barrel leg, relaxed fit","Fleece lined heavyweight knit","Drawstring waist, slash pockets","Unisex, S to 2XL"],"so":false},{"id":"snow-wash-utes-hoodie","n":"Snow Wash Utes Hoodie","p":80,"s":"Utah","t":"Hoodies","img":"snow-wash-utes-hoodie-1","back":"snow-wash-utes-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Red","#c8332e"],"d":"Snow washed red with a worn in texture and the UTES arch. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"white-byu-hoodie","n":"White BYU Hoodie","p":80,"s":"BYU","t":"Hoodies","img":"white-byu-hoodie-1","back":"white-byu-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["White","#f3f2ef"],"d":"Clean white 430 gsm cotton blend with an outlined BYU print. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"navy-byu-hoodie","n":"Cropped Navy BYU Hoodie","p":80,"s":"BYU","t":"Hoodies","img":"navy-byu-hoodie-1","back":"navy-byu-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Navy Blue","#1c2740"],"d":"Cropped boxy cut in navy with the BYU arch. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"cougars-sweatpants","n":"Cougars Sweatpants","p":80,"s":"BYU","t":"Sweatpants","img":"cougars-sweatpants-1","back":"cougars-sweatpants-2","sizes":["S","M","L","XL","2XL"],"col":["Navy Blue","#1c2740"],"d":"Navy with COUGARS down the leg. Barrel leg sweatpants with a fleece lining, drawstring waist and slash pockets. Relaxed through the leg with a clean straight hem.","f":["Barrel leg, relaxed fit","Fleece lined heavyweight knit","Drawstring waist, slash pockets","Unisex, S to 2XL"],"so":false},{"id":"cropped-grey-byu-hoodie","n":"Cropped Grey BYU Hoodie","p":80,"s":"BYU","t":"Hoodies","img":"cropped-grey-byu-hoodie-1","back":"cropped-grey-byu-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Flower Gray","#c9c6c0"],"d":"Cropped boxy cut in flower grey with the BYU arch. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"cougs-sweatpants","n":"Cougs Sweatpants","p":80,"s":"BYU","t":"Sweatpants","img":"cougs-sweatpants-1","back":"cougs-sweatpants-2","sizes":["S","M","L","XL","2XL"],"col":["Flower Gray","#c9c6c0"],"d":"Flower grey with COUGS on the hip. Barrel leg sweatpants with a fleece lining, drawstring waist and slash pockets. Relaxed through the leg with a clean straight hem.","f":["Barrel leg, relaxed fit","Fleece lined heavyweight knit","Drawstring waist, slash pockets","Unisex, S to 2XL"],"so":false},{"id":"byu-navy-and-oat-block-hoodie","n":"BYU Navy and Oat Block Hoodie","p":80,"s":"BYU","t":"Hoodies","img":"byu-navy-and-oat-block-hoodie-1","back":"byu-navy-and-oat-block-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Navy Blue with Oat Gray","#1c2740"],"d":"Raglan color block, navy body with an oat hood, and the BYU arch. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"utah-shweats","n":"Utah Shweats","p":60,"s":"Utah","t":"Shweats","img":"utah-shweats-1","back":undefined,"sizes":["S","M","L","XL","2XL"],"col":["Black","#141416"],"d":"Black with UTAH down the leg. Capri length sweat shorts with a drawstring waist and a wide drop crotch leg. The in between piece for game day and hot afternoons.","f":["Capri length, wide leg","350 gsm poly cotton blend","Drawstring waist","Unisex, S to 2XL"],"so":false},{"id":"utah-utes-shweats","n":"Utah Utes Shweats","p":60,"s":"Utah","t":"Shweats","img":"utah-utes-shweats-1","back":undefined,"sizes":["S","M","L","XL","2XL"],"col":["Flower Gray","#c9c6c0"],"d":"Flower grey with the interlocking U. Capri length sweat shorts with a drawstring waist and a wide drop crotch leg. The in between piece for game day and hot afternoons.","f":["Capri length, wide leg","350 gsm poly cotton blend","Drawstring waist","Unisex, S to 2XL"],"so":false},{"id":"byu-shweats-1","n":"BYU Shweats","p":60,"s":"BYU","t":"Shweats","img":"byu-shweats-1-1","back":"byu-shweats-1-2","sizes":["S","M","L","XL","2XL"],"col":["Flower Gray","#c9c6c0"],"d":"Flower grey with BYU down the leg. Capri length sweat shorts with a drawstring waist and a wide drop crotch leg. The in between piece for game day and hot afternoons.","f":["Capri length, wide leg","350 gsm poly cotton blend","Drawstring waist","Unisex, S to 2XL"],"so":false},{"id":"cougars-shweats","n":"Cougars Shweats","p":60,"s":"BYU","t":"Shweats","img":"cougars-shweats-1","back":undefined,"sizes":["S","M","L","XL","2XL"],"col":["Black","#141416"],"d":"Black with cougars in script down the leg. Capri length sweat shorts with a drawstring waist and a wide drop crotch leg. The in between piece for game day and hot afternoons.","f":["Capri length, wide leg","350 gsm poly cotton blend","Drawstring waist","Unisex, S to 2XL"],"so":false},{"id":"u-of-u-snow-hoodie","n":"U of U Snow Hoodie","p":85,"s":"Utah","t":"Hoodies","img":"u-of-u-snow-hoodie-1","back":"u-of-u-snow-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Flower Gray","#c9c6c0"],"d":"Flower grey 520 gsm heavy knit with the interlocking U. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"upside-down-utes-hoodie","n":"Upside Down Utes Hoodie","p":80,"s":"Utah","t":"Hoodies","img":"upside-down-utes-hoodie-1","back":undefined,"sizes":["S","M","L","XL","2XL"],"col":["Black","#141416"],"d":"Black with the UTES arch flipped upside down. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"byu-letters-zip-up","n":"BYU Letters Zip Up","p":75,"s":"BYU","t":"Zip Ups","img":"byu-letters-zip-up-1","back":"byu-letters-zip-up-2","sizes":["S","M","L","XL","2XL"],"col":["Flower Gray","#c9c6c0"],"d":"Dual zip in flower grey with an embroidered BYU on the chest. Loose fit full zip hoodie in heavyweight knit cotton. Drop shoulders, big front pockets, built for the walk to class and the walk home.","f":["480 gsm heavyweight cotton","Loose fit, drop shoulder","Full zip with pockets","Unisex, S to 2XL"],"so":false},{"id":"upside-down-cougars-hoodie","n":"Upside Down Cougars Hoodie","p":80,"s":"BYU","t":"Hoodies","img":"upside-down-cougars-hoodie-1","back":"upside-down-cougars-hoodie-2","sizes":["S","M","L","XL","2XL"],"col":["Klein Blue","#2a44c8"],"d":"Klein blue with the COUGARS arch flipped upside down. Oversized pullover with a boxy cut and a soft fleece lining. Thick ribbed cuffs and hem so it holds its shape all season.","f":["Oversized, boxy fit","Fleece lined, midweight knit","Drop shoulder, front pocket","Unisex, S to 2XL"],"so":false},{"id":"graffiti-desrt-tee","n":"Graffiti DESRT Tee","p":50,"s":"DESRT","t":"Tees","img":"graffiti-desrt-tee-1","back":undefined,"sizes":["S","M","L","XL","2XL"],"col":["Lucent White","#f3f2ef"],"d":"Boxy heavyweight tee with the DESRT graffiti print front and center. Washes soft, holds its shape.","f":["Boxy oversized fit","Heavyweight cotton","Graffiti DESRT print","Unisex, S to 2XL"],"so":false},{"id":"gift-card","n":"DESRT Club Gift Card","p":40,"s":"DESRT","t":"Gift Card","img":"gift-card","opts":[40,85,170,250,300],"col":["Digital","#1a1512"],"d":"Share the love. Sent by email, spends on anything in the store, never expires.","f":["Delivered by email","Choose $40 to $300","No expiry"]}];
+const CATS=['All','BYU','Utah','Hoodies','Sweatpants','Zip Ups','Shweats','Tees'];
+/* Instagram carousel: file name in img/, post path on instagram.com */
+const IG=[["ig-13","/desrtclub/p/DbkAZPDmzUh/"],["ig-1","/desrtclub/p/Dd417NGj3d0/"],["ig-27","/desrtclub/p/DX9b-k2gP7o/"],["ig-6","/desrtclub/p/DcmmpvOD18i/"],["ig-25","/desrtclub/p/DYOPSBxGyUE/"],["ig-12","/desrtclub/p/DbmcqCUm3QI/"],["ig-18","/desrtclub/p/DaeefTCm5ef/"],["ig-7","/desrtclub/p/DckVFWFm1SK/"],["ig-33","/desrtclub/p/DWuSOLaGqSR/"],["ig-3","/desrtclub/p/Ddm0Rd0kmU_/"],["ig-19","/desrtclub/p/DaO3FrDmrDU/"],["ig-8","/desrtclub/p/Dce2K7xD54p/"],["ig-26","/desrtclub/p/DYBITsTEW_k/"],["ig-10","/desrtclub/p/DcUII7WAc8G/"],["ig-44","/desrtclub/p/DUZRDV3AAUI/"],["ig-24","/desrtclub/p/DYSxf8DEtSk/"],["ig-36","/desrtclub/p/DVoQ8gnFPMT/"],["ig-37","/desrtclub/p/DVciEEHkXio/"],["ig-39","/desrtclub/p/DU9eBGHj_E3/"],["ig-16","/desrtclub/p/DbJQX0Zmu8p/"]];
+{const t=document.getElementById('track');const one=IG.map(x=>`<a href="https://www.instagram.com${x[1]}" target="_blank" rel="noopener"><img src="img/${x[0]}.webp" alt="DESRT CLUB on Instagram" loading="lazy"></a>`).join('');t.innerHTML=one+one;}
+const inCat=(p,c)=>c==='All'||p.s===c||p.t===c;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+n.toFixed(2);
+const src=p=>IMG+p.img+'.webp';
+const byId=id=>P.find(p=>p.id===id);
+
+/* PASTE YOUR STRIPE PAYMENT LINK HERE */
+const STRIPE_LINK='';
+
+/* storage */
+let bag=[];try{bag=JSON.parse(localStorage.getItem('dc_bag')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('dc_bag',JSON.stringify(bag))}catch(e){}};
+
+/* orbit */
+const orbit=$('#orbit');
+const pts=[];
+const N=P.length,R=()=>Math.min(innerWidth*.9,innerHeight*1.05)*.4;
+for(let i=0;i<N;i++){
+ const y=1-(i+.5)/N*2,r=Math.sqrt(1-y*y),t=i*2.399963;
+ pts.push({p:P[i%P.length],x:Math.cos(t)*r,y:y*.9,z:Math.sin(t)*r});
+}
+orbit.innerHTML=pts.map((q,i)=>`<button class="it" data-id="${q.p.id}" data-i="${i}" aria-label="${esc(q.p.n)}"><img src="${src(q.p)}" alt=""><span class="tag caps">${esc(q.p.n)}</span></button>`).join('');
+orbit.insertAdjacentHTML('beforeend','<button class="core" id="core" aria-label="Shop all DESRT CLUB"><img src="img/logo.png" alt="DESRT CLUB logo"></button>');
+const core=$('#core'),sphere=document.querySelector('.sphere');
+const els=[...orbit.querySelectorAll('.it')];
+let rot=0,tilt=-.12,vel=.0016,drag=null,moved=0,mx=0,my=0,zoom=1,zt=1,pinch=null,hover=null,hmx=0,hmy=0;const ptrs=new Map();
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(reduce)vel=0;
+function frame(){
+ if(!drag){if(hover){vel=0}else{vel+=((reduce?0:.0016)-vel)*.02;rot+=vel}}
+ zoom+=(zt-zoom)*.09;
+ if(hover){mx=hmx;my=hmy}
+ const W=innerWidth,H=innerHeight,ph=W<700,cx=W/2+mx*20,cy=H*(ph?.5:.52)+my*14,rx=(ph?W*.42:W*.47)*zoom,ry=(ph?H*.36:H*.46)*zoom;
+ sphere.style.transform=`translate(-50%,-50%) scale(${(.85+zoom*.15).toFixed(3)})`;
+ const ct=Math.cos(tilt),st=Math.sin(tilt),cr=Math.cos(rot),sr=Math.sin(rot);
+ pts.forEach((q,i)=>{
+  const x=q.x*cr+q.z*sr,z0=-q.x*sr+q.z*cr,y=q.y*ct-z0*st,z=q.y*st+z0*ct;
+  const s=2.2/(2.2-z*1.1),bl=Math.min(9,Math.max(0,(.12-z)*7.5));
+  const e=els[i];
+  e.style.transform=`translate(${cx+x*rx*s}px,${cy+y*ry*s}px) scale(${(s*.6*zoom).toFixed(3)})`;
+  e.style.filter=`blur(${bl.toFixed(2)}px)`;
+  e.style.zIndex=Math.round((z+2)*100);
+  e.style.opacity=(1-Math.max(0,-z-.4)*.45).toFixed(3);
+ });
+ const tt=performance.now()/1000;
+ core.style.transform=`translate(${cx}px,${cy+(reduce?0:Math.sin(tt*1.1)*6)}px) rotate(${reduce?0:Math.sin(tt*.7)*4}deg) scale(${(Math.min(zoom,1.35)).toFixed(3)})`;
+ orbit.style.opacity=zoom>2?Math.max(0,1-(zoom-2)/.9):1;
+ core.style.zIndex=1000;
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+addEventListener('wheel',e=>{if(view!=='orbit'||pv.classList.contains('on')||$('#scrim').classList.contains('on'))return;e.preventDefault();zt=Math.max(.55,Math.min(1.9,zt*(1-e.deltaY*.0012)))},{passive:false});
+const pd=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+orbit.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});orbit.setPointerCapture(e.pointerId);
+ if(ptrs.size===2){pinch={d:pd(),z:zt};drag=null;return}
+ drag={x:e.clientX,y:e.clientY,r:rot,t:tilt,lx:e.clientX};moved=0;orbit.classList.add('drag')});
+orbit.addEventListener('pointermove',e=>{
+ if(!hover){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5}
+ if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&ptrs.size===2){zt=Math.max(.55,Math.min(1.9,pinch.z*pd()/pinch.d));moved=99;return}
+ if(!drag)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+ rot=drag.r+dx*.006;tilt=Math.max(-.7,Math.min(.7,drag.t+dy*.004));vel=(e.clientX-drag.lx)*.006;drag.lx=e.clientX;
+});
+const endDrag=e=>{
+ ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+ if(!drag)return;
+ orbit.classList.remove('drag');
+ if(moved<6){const hit=document.elementsFromPoint(e.clientX,e.clientY),t=hit.find(n=>n.classList&&n.classList.contains('it'));
+  if(t){const id=t.dataset.id;zt=2.6;setTimeout(()=>{go(id);zoom=zt=1;orbit.style.opacity=1;setHover(null)},reduce?0:260)}
+  else if(hit.includes(core)){cat='All';location.hash='shop'}}
+ drag=null;
+};
+orbit.addEventListener('pointerup',endDrag);orbit.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);pinch=null;drag=null;orbit.classList.remove('drag')});
+const TEAM={BYU:'byu',Utah:'utah'};
+function setHover(t){if(t&&!hover){hmx=mx;hmy=my}hover=t;const p=t?byId(t.dataset.id):null;const team=p?TEAM[p.s]:null;if(team)document.body.dataset.team=team;else delete document.body.dataset.team}
+orbit.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const t=e.target.closest('.it');if(t&&t!==hover)setHover(t)});
+orbit.addEventListener('pointerout',e=>{const t=e.target.closest('.it');if(t&&t===hover&&!(e.relatedTarget&&t.contains(e.relatedTarget)))setHover(null)});
+orbit.addEventListener('focusin',e=>{const t=e.target.closest('.it');if(t)setHover(t)});
+orbit.addEventListener('focusout',()=>setHover(null));
+orbit.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.id){e.preventDefault();go(e.target.dataset.id)}});
+
+/* grid */
+let cat='All';
+function renderGrid(){
+ $('#chips').innerHTML=CATS.map(c=>`<button class="chip caps" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
+ $('#cards').innerHTML=P.filter(p=>inCat(p,cat)).map(p=>`<button class="card" data-id="${p.id}">${p.so?'<span class="so caps">Sold out</span>':''}<div class="im"><img src="${src(p)}" alt="${esc(p.n)}" loading="lazy"></div><div class="nm caps">${esc(p.n)}</div><div class="pr">${p.opts?'From '+money(p.opts[0]):money(p.p)}</div></button>`).join('');
+}
+
+/* views */
+let view='orbit';
+function setView(v){
+ view=v;document.body.dataset.view=v;if(v!=='orbit')setHover(null);
+ $('#vOrbit').setAttribute('aria-pressed',v==='orbit');$('#vGrid').setAttribute('aria-pressed',v==='grid');
+ orbit.style.display=v==='orbit'?'':'none';$('#hint').style.display=v==='orbit'?'':'none';
+ $('#grid').classList.toggle('on',v==='grid');
+ if(v==='grid')renderGrid();
+ window.scrollTo(0,0);
+}
+
+/* product view */
+const pv=$('#pv');
+function showProduct(p){
+ const rel=P.filter(x=>x.id!==p.id&&x.s===p.s&&x.t===p.t).concat(P.filter(x=>x.id!==p.id&&x.s===p.s&&x.t!==p.t)).concat(P.filter(x=>x.id!==p.id&&x.s!==p.s)).filter((x,i,a)=>a.indexOf(x)===i).slice(0,4);
+ const imgs=[p.img].concat(p.back?[p.back]:[]);
+ const arrows=imgs.length>1?`<button class="rb arr l" id="prevImg" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button class="rb arr r" id="nextImg" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>`:'';
+ pv.innerHTML=`<div class="stage" id="stage">${arrows}<img id="stageImg" src="${IMG+imgs[0]}.webp" alt="${esc(p.n)}"></div>
+ ${imgs.length>1?`<div class="thumbs" id="thumbs"><button data-img="${imgs[0]}" aria-pressed="true" aria-label="Front"><img src="${IMG+imgs[0]}.webp" alt=""></button><span class="lbl" id="imgLbl">Front</span><button data-img="${imgs[1]}" aria-pressed="false" aria-label="Back"><img src="${IMG+imgs[1]}.webp" alt=""></button></div>`:''}
+ <div class="pc glass">
+  <div class="row1"><h1>${esc(p.n)}</h1><span class="pr" id="price">${money(p.opts?p.opts[0]:p.p)}</span></div>
+  <div class="pills">
+   <button class="pill mono" id="infoBtn" aria-expanded="false"><span>Info</span><span>+</span></button>
+   ${p.sizes?`<label class="pill mono"><span>Size</span><select id="size" aria-label="Size"><option value="">Choose a size</option>${p.sizes.map(s=>`<option>${s}</option>`).join('')}</select></label>`:p.opts?`<label class="pill mono"><span>Amount</span><select id="amt" aria-label="Amount">${p.opts.map(a=>`<option value="${a}">$${a}</option>`).join('')}</select></label>`:`<div class="pill mono"><span>Size</span><span>One size</span></div>`}
+  </div>
+  <div class="info" id="info"><p style="margin:0">${esc(p.d)}</p><ul>${p.f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="pill mono" style="margin-top:10px"><span><span class="sw" style="background:${p.col[1]}"></span>${esc(p.col[0])}</span><span>${esc(p.s)}</span></div>
+  ${p.so?`<button class="add caps" id="addBtn" data-open="join">Sold out · Notify me</button><p class="pre">Join the list and we will email you when this restocks.</p>`:`<button class="add caps" id="addBtn">Add to bag</button><p class="pre">Ships in 13 to 20 days. Tracking emailed when it leaves.</p>`}
+ </div>
+ <div class="more glass"><button class="caps" id="moreBtn" aria-expanded="false"><span>More like this</span><span>+</span></button>
+  <div class="mlist" id="mlist">${rel.map(r=>`<button data-id="${r.id}"><img src="${src(r)}" alt=""><div class="caps" style="font-size:10.5px">${esc(r.n)}</div></button>`).join('')}</div></div>`;
+ pv.classList.add('on');pv.scrollTop=0;document.body.dataset.view='pv';
+ orbit.style.display='none';$('#hint').style.display='none';$('#grid').classList.remove('on');$('#vOrbit').parentElement.style.display='none';
+ $('#menuIco').setAttribute('d','M6 6l12 12M18 6L6 18');$('#menuBtn').setAttribute('aria-label','Close product');
+ document.title=p.n+' · DESRT CLUB';
+ $('#infoBtn').onclick=e=>{const o=$('#info').classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',o);e.currentTarget.lastElementChild.textContent=o?'−':'+'};
+ $('#moreBtn').onclick=e=>{const o=$('#mlist').classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',o);e.currentTarget.lastElementChild.textContent=o?'−':'+'};
+ $('#mlist').onclick=e=>{const b=e.target.closest('[data-id]');if(b)go(b.dataset.id)};
+ const th=$('#thumbs');let cur=0;
+ const show=i=>{cur=(i+imgs.length)%imgs.length;const im=$('#stageImg');im.classList.remove('flip');void im.offsetWidth;im.src=IMG+imgs[cur]+'.webp';im.classList.add('flip');
+  if(th){th.querySelectorAll('button').forEach((x,k)=>x.setAttribute('aria-pressed',k===cur));$('#imgLbl').textContent=cur?'Back':'Front'}};
+ if(th){th.onclick=e=>{const b=e.target.closest('[data-img]');if(b)show(imgs.indexOf(b.dataset.img))};
+  $('#prevImg').onclick=()=>show(cur-1);$('#nextImg').onclick=()=>show(cur+1);
+  let sx=null;const st=$('#stage');st.addEventListener('pointerdown',e=>{sx=e.clientX});st.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)show(e.clientX<sx?cur+1:cur-1);sx=null});
+  pv.onkeydown=e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)}}else pv.onkeydown=null;
+ const amt=$('#amt');if(amt)amt.onchange=()=>{$('#price').textContent=money(+amt.value)};
+ if(!p.so)$('#addBtn').onclick=()=>{
+  const s=$('#size');
+  if(s&&!s.value){s.focus();s.parentElement.style.boxShadow='0 0 0 2px var(--ink) inset';return}
+  add(p.id,s?s.value:(amt?'$'+amt.value:''),amt?+amt.value:p.p);openBag();
+ };
+}
+function closeProduct(){
+ pv.classList.remove('on');pv.innerHTML='';$('#vOrbit').parentElement.style.display='';
+ $('#menuIco').setAttribute('d','M12 5v14M5 12h14');$('#menuBtn').setAttribute('aria-label','Menu');
+ document.title='DESRT CLUB';zoom=zt=1;orbit.style.opacity=1;setView(view);
+}
+
+/* routing on hash: #washed-blue-byu-hoodie opens a product, #shop opens the grid */
+function go(id){location.hash=id}
+function route(){
+ const h=location.hash.slice(1),p=byId(h);
+ closeAll();
+ if(p){showProduct(p);return}
+ if(pv.classList.contains('on'))closeProduct();
+ setView(h==='shop'?'grid':(h===''?'orbit':view));
+}
+addEventListener('hashchange',route);
+
+/* menu */
+const MENU=[['Shop all','shop'],['BYU','cat:BYU'],['Utah','cat:Utah'],['Hoodies','cat:Hoodies',1],['Sweatpants','cat:Sweatpants',1],['Zip ups','cat:Zip Ups',1],['Shweats','cat:Shweats',1],['Tees','cat:Tees',1],['Gift card','gift-card',1],['hr'],['FAQ','m:faq'],['Returns','m:returns'],['Contact','m:contact'],['Join the list','m:join'],['Bag','bag']];
+$('#menu').innerHTML=MENU.map(m=>m[0]==='hr'?'<hr>':`<button class="${m[2]?'sub':'caps'}" data-go="${m[1]}">${m[0]}</button>`).join('');
+$('#menu').onclick=e=>{
+ const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;closeAll();
+ if(g.startsWith('cat:')){cat=g.slice(4);view='grid';if(location.hash==='#shop')route();else location.hash='shop';renderGrid()}
+ else if(g.startsWith('m:'))openModal(g.slice(2));
+ else if(g==='bag')openBag();
+ else if(g==='shop'){cat='All';if(location.hash==='#shop')route();else location.hash='shop'}
+ else go(g);
+};
+$('#menuBtn').onclick=()=>{
+ if(pv.classList.contains('on')){location.hash=view==='grid'?'shop':'';return}
+ const o=!$('#menu').classList.contains('on');closeAll();
+ if(o){$('#menu').classList.add('on');$('#menuIco').setAttribute('d','M5 12h14');$('#menuBtn').setAttribute('aria-expanded','true')}
+};
+
+/* bag */
+function add(id,size,price){const k=id+'|'+size,l=bag.find(x=>x.k===k);if(l)l.q++;else bag.push({k,id,size,q:1,pr:price});save();renderBag()}
+const lp=l=>l.pr||byId(l.id).p;
+function renderBag(){
+ const n=bag.reduce((a,b)=>a+b.q,0);$('#bagN').textContent=n||'';
+ const lines=bag.filter(l=>byId(l.id));
+ $('#lines').innerHTML=lines.length?lines.map((l,i)=>{const p=byId(l.id);return `<div class="ln"><img src="${src(p)}" alt=""><div><div class="caps" style="font-size:11.5px">${esc(p.n)}</div><div class="small">${l.size?esc(l.size)+' · ':''}${esc(p.col[0])}</div><div class="q"><button data-q="${i}" data-d="-1" aria-label="Fewer">−</button><span>${l.q}</span><button data-q="${i}" data-d="1" aria-label="More">+</button></div></div><strong>${money(lp(l)*l.q)}</strong></div>`}).join(''):'<div class="empty"><p class="caps">Your bag is empty</p><p class="small">Start with a washed hoodie. They are the ones that sell out first.</p></div>';
+ $('#bagFoot').style.display=lines.length?'':'none';
+ $('#sub').textContent=money(lines.reduce((a,l)=>a+lp(l)*l.q,0))+' USD';
+ $('#checkout').href=STRIPE_LINK||'#';
+ $('#checkout').target=STRIPE_LINK?'_blank':'';
+}
+$('#lines').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const l=bag[+b.dataset.q];l.q+= +b.dataset.d;if(l.q<1)bag.splice(+b.dataset.q,1);save();renderBag()};
+$('#checkout').onclick=e=>{if(!STRIPE_LINK){e.preventDefault();openModal('stripe')}};
+function openBag(){closeAll();renderBag();$('#bag').classList.add('on');$('#scrim').classList.add('on')}
+$('#bagBtn').onclick=openBag;
+
+/* modals */
+const M={
+ join:`<h2 id="mt">Join the list</h2><p class="small">New drops, restocks, offers and events, before they sell out. No spam.</p><form data-f><label>Email<input type="email" required autocomplete="email"></label><button class="add caps">Notify me</button></form><div class="ok">You are on the list. See you at the game.</div>`,
+ contact:`<h2 id="mt">Contact</h2><p class="small">Questions about sizing, an order, or a collab. You can also email <a href="mailto:sales@desrtclub.com">sales@desrtclub.com</a>. Include your order number for anything about a purchase.</p><form data-f><label>Email<input type="email" required autocomplete="email"></label><label>Order number (optional)<input></label><label>Message<textarea required></textarea></label><button class="add caps">Submit</button></form><div class="ok">Thanks, we got it. Expect a reply within two business days.</div>`,
+ returns:`<h2 id="mt">Returns</h2><p>We accept returns. Email <a href="mailto:sales@desrtclub.com">sales@desrtclub.com</a> with your order number before sending anything back, and note that return shipping is on you. If something arrives damaged or wrong, tell us right away and we will make it right.</p>`,
+ faq:`<h2 id="mt">FAQ</h2>
+ <div class="faqg"><h3 class="mono">[Sizing]</h3><details><summary>How do I pick a size?</summary><p>Sizes are listed on each product page. Everything is unisex and cut oversized, so if you want it cropped or closer to the body, size down. If your size is sold out, join the list for the restock.</p></details></div>
+ <div class="faqg"><h3 class="mono">[Shipping]</h3><details><summary>How long does shipping take?</summary><p>Orders usually arrive 13 to 20 days after you place them. Tracking is emailed to the address you used at checkout as soon as the order ships.</p></details></div>
+ <div class="faqg"><h3 class="mono">[Returns]</h3><details><summary>What is the return policy?</summary><p>Returns are accepted. Email sales@desrtclub.com with your order number before sending the item back. Return shipping is paid by the customer. Damaged or incorrect items, let us know and we will sort it.</p></details></div>
+ <div class="faqg"><h3 class="mono">[Care]</h3><details><summary>How do I wash it?</summary><p>Follow the label. Wash with similar colors on a gentle cycle and keep it away from high heat to protect the fit, the print and the fabric.</p></details></div>
+ <div class="faqg"><h3 class="mono">[Drops]</h3><details><summary>How do I hear about new drops?</summary><p>Join the email list. New arrivals, restocks, offers and events go out there first.</p></details></div>`,
+ stripe:`<h2 id="mt">Checkout is almost ready</h2><p>This store checks out through a Stripe Payment Link. Paste it into STRIPE_LINK at the top of the script and this button will send shoppers straight to payment.</p>`
+};
+function openModal(k){
+ closeAll();const m=$('#modal');
+ m.innerHTML=`<div style="display:flex;justify-content:flex-end;margin:-6px -6px 0 0"><button class="x" data-close aria-label="Close">×</button></div>`+M[k];
+ m.classList.add('on');$('#scrim').classList.add('on');
+ const f=m.querySelector('[data-f]');
+ if(f)f.onsubmit=e=>{e.preventDefault();f.style.display='none';m.querySelector('.ok').style.display='block'};
+ const first=m.querySelector('input');if(first)first.focus();
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-close]')||e.target.id==='scrim')closeAll();
+ const o=e.target.closest('[data-open]');if(o)openModal(o.dataset.open);
+ if(!e.target.closest('#menu')&&!e.target.closest('#menuBtn'))closeMenu();
+});
+function closeMenu(){$('#menu').classList.remove('on');$('#menuBtn').setAttribute('aria-expanded','false');if(!pv.classList.contains('on'))$('#menuIco').setAttribute('d','M12 5v14M5 12h14')}
+function closeAll(){closeMenu();['#bag','#modal','#scrim'].forEach(s=>$(s).classList.remove('on'))}
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#scrim').classList.contains('on')||$('#menu').classList.contains('on'))closeAll();else if(pv.classList.contains('on'))location.hash=view==='grid'?'shop':''}});
+
+$('#chips').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderGrid()}};
+$('#cards').onclick=e=>{const b=e.target.closest('[data-id]');if(b)go(b.dataset.id)};
+$('#vOrbit').onclick=()=>{location.hash='';setView('orbit')};
+$('#vGrid').onclick=()=>{if(location.hash==='#shop')setView('grid');else location.hash='shop'};
+$('#home').onclick=()=>{cat='All';location.hash='';setView('orbit')};
+
+renderBag();route();
+}
+</script>
+</body>
+</html>
