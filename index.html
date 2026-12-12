@@ -312,27 +312,29 @@ addEventListener('wheel',e=>{if(view!=='orbit'||pv.classList.contains('on')||$('
 const pd=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
 orbit.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});orbit.setPointerCapture(e.pointerId);
  if(ptrs.size===2){pinch={d:pd(),z:zt};drag=null;return}
- drag={x:e.clientX,y:e.clientY,r:rot,t:tilt,lx:e.clientX};moved=0;orbit.classList.add('drag')});
+ drag={x:e.clientX,y:e.clientY,r:rot,t:tilt,lx:e.clientX};moved=0;orbit.classList.add('drag');const it=e.target.closest('.it');if(it)setHover(it)});
 orbit.addEventListener('pointermove',e=>{
  if(!hover){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5}
  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptrs.size===2){zt=Math.max(.55,Math.min(1.9,pinch.z*pd()/pinch.d));moved=99;return}
  if(!drag)return;
- const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved>=6&&hover&&e.pointerType==='touch')setHover(null);
  rot=drag.r+dx*.006;tilt=Math.max(-.7,Math.min(.7,drag.t+dy*.004));vel=(e.clientX-drag.lx)*.006;drag.lx=e.clientX;
 });
 const endDrag=e=>{
  ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+ if(e.pointerType==='touch'&&hover&&moved>=6)setHover(null);
  if(!drag)return;
  orbit.classList.remove('drag');
  if(moved<6){const hit=document.elementsFromPoint(e.clientX,e.clientY),t=hit.find(n=>n.classList&&n.classList.contains('it'));
-  if(t){const id=t.dataset.id;zt=Math.min(1.9,zoom*1.18);orbit.style.opacity=0;setTimeout(()=>{go(id);zoom=zt=1;setHover(null)},reduce?0:240)}
+  if(t){const id=t.dataset.id;setHover(t);zt=Math.min(1.9,zoom*1.18);orbit.style.opacity=0;setTimeout(()=>{hover=null;go(id);zoom=zt=1},reduce?0:240)}
+  else if(e.pointerType==='touch'&&hover)setHover(null);
   else if(hit.includes(core)){cat='All';location.hash='shop'}}
  drag=null;
 };
 orbit.addEventListener('pointerup',endDrag);orbit.addEventListener('pointercancel',e=>{ptrs.delete(e.pointerId);pinch=null;drag=null;orbit.classList.remove('drag')});
 const TEAM={BYU:'byu',Utah:'utah'};
-function setHover(t){if(t&&!hover){hmx=mx;hmy=my}hover=t;const p=t?byId(t.dataset.id):null;const team=p?TEAM[p.s]:null;if(team)document.body.dataset.team=team;else delete document.body.dataset.team}
+function setHover(t){if(t&&!hover){hmx=mx;hmy=my}hover=t;if(pv.classList.contains('on'))return;const p=t?byId(t.dataset.id):null;const team=p?TEAM[p.s]:null;if(team)document.body.dataset.team=team;else delete document.body.dataset.team}
 orbit.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const t=e.target.closest('.it');if(t&&t!==hover)setHover(t)});
 orbit.addEventListener('pointerout',e=>{const t=e.target.closest('.it');if(t&&t===hover&&!(e.relatedTarget&&t.contains(e.relatedTarget)))setHover(null)});
 orbit.addEventListener('focusin',e=>{const t=e.target.closest('.it');if(t)setHover(t)});
@@ -377,7 +379,7 @@ function showProduct(p){
  </div>
  <div class="more glass"><button class="caps" id="moreBtn" aria-expanded="false"><span>More like this</span><span>+</span></button>
   <div class="mlist" id="mlist">${rel.map(r=>`<button data-id="${r.id}"><img src="${src(r)}" alt=""><div class="caps" style="font-size:10.5px">${esc(r.n)}</div></button>`).join('')}</div></div>`;
- pv.classList.add('on');pv.scrollTop=0;document.body.dataset.view='pv';
+ pv.classList.add('on');pv.scrollTop=0;document.body.dataset.view='pv';{const tm=TEAM[p.s];if(tm)document.body.dataset.team=tm;else delete document.body.dataset.team}
  orbit.style.display='none';$('#hint').style.display='none';$('#grid').classList.remove('on');$('#vOrbit').parentElement.style.display='none';
  $('#menuIco').setAttribute('d','M6 6l12 12M18 6L6 18');$('#menuBtn').setAttribute('aria-label','Close product');
  document.title=p.n+' · DESRT CLUB';
@@ -401,7 +403,7 @@ function showProduct(p){
 function closeProduct(){
  pv.classList.remove('on');pv.innerHTML='';$('#vOrbit').parentElement.style.display='';
  $('#menuIco').setAttribute('d','M12 5v14M5 12h14');$('#menuBtn').setAttribute('aria-label','Menu');
- document.title='DESRT CLUB';zoom=zt=1;setView(view);requestAnimationFrame(()=>{orbit.style.opacity=1});
+ document.title='DESRT CLUB';zoom=zt=1;delete document.body.dataset.team;setView(view);requestAnimationFrame(()=>{orbit.style.opacity=1});
 }
 
 /* routing on hash: #washed-blue-byu-hoodie opens a product, #shop opens the grid */
