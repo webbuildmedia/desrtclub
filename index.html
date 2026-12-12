@@ -68,14 +68,14 @@ body[data-team=byu]{--bg:#c5cfe8;--sphere:#1c3fd8;--sphere-a:.75}
 <div class="note" id="note">Vegas-born · Utah-based</div>
 
 <style>
-.orbit{position:fixed;inset:0;z-index:5;touch-action:none;cursor:grab;transition:opacity .28s ease}
+.orbit{position:fixed;inset:0;z-index:5;touch-action:none;cursor:grab;transition:opacity .28s ease;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .orbit.drag{cursor:grabbing}
 .it{position:absolute;left:0;top:0;width:clamp(84px,10vw,128px);height:clamp(84px,10vw,128px);margin:calc(clamp(84px,10vw,128px)/-2) 0 0 calc(clamp(84px,10vw,128px)/-2);will-change:transform,filter,opacity;background:none;padding:0;transition:filter .35s linear,opacity .35s linear}
-.it img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 10px 14px var(--shadow))}
+.it img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;filter:drop-shadow(0 10px 14px var(--shadow))}
 .it .tag{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;opacity:0;transition:opacity .2s;background:rgba(248,250,255,.9);padding:5px 10px;border-radius:20px}
 .it:hover .tag,.it:focus-visible .tag{opacity:1}
 .core{position:absolute;left:0;top:0;width:clamp(170px,22vw,280px);height:clamp(170px,22vw,280px);margin:calc(clamp(170px,22vw,280px)/-2) 0 0 calc(clamp(170px,22vw,280px)/-2);padding:0;background:none;will-change:transform;filter:drop-shadow(0 22px 30px var(--shadow)) drop-shadow(0 2px 0 rgba(255,255,255,.35))}
-.core img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.core img{width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
 .hint{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:6;color:rgba(20,20,20,.55);pointer-events:none}
 @media(max-width:600px){.core{width:168px;height:168px;margin:-84px 0 0 -84px}.it{width:70px;height:70px;margin:-35px 0 0 -35px}.note{display:none}.hint{bottom:auto;top:84px;white-space:nowrap;font-size:10.5px}.top{padding:14px 16px}.logo img{height:30px}.dock{left:16px;bottom:max(18px,env(safe-area-inset-bottom))}}
 </style>
@@ -313,13 +313,13 @@ const pd=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-
 orbit.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});orbit.setPointerCapture(e.pointerId);
  if(ptrs.size===2){pinch={d:pd(),z:zt};drag=null;return}
  drag={x:e.clientX,y:e.clientY,r:rot,t:tilt,lx:e.clientX,t0:performance.now()};moved=0;orbit.classList.add('drag');
- if(e.pointerType==='touch'){vel=0;armHold(e.clientX,e.clientY)}else{const it=e.target.closest('.it');if(it)setHover(it)}});
+ const it=e.target.closest('.it');if(it)setHover(it);else if(e.pointerType==='touch'){vel=0;armHold(e.clientX,e.clientY)}});
 orbit.addEventListener('pointermove',e=>{
  if(!hover){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5}
  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptrs.size===2){zt=Math.max(.55,Math.min(1.9,pinch.z*pd()/pinch.d));moved=99;return}
  if(!drag)return;
- const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(e.pointerType==='touch'){if(hover)setHover(null);armHold(e.clientX,e.clientY)}
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(e.pointerType==='touch'&&!hover)armHold(e.clientX,e.clientY);
  rot=drag.r+dx*.006;tilt=Math.max(-.7,Math.min(.7,drag.t+dy*.004));vel=(e.clientX-drag.lx)*.006;drag.lx=e.clientX;
 });
 const endDrag=e=>{
@@ -343,9 +343,10 @@ let holdT=null;
 function armHold(x,y){clearTimeout(holdT);holdT=setTimeout(()=>{if(!drag)return;const t=document.elementsFromPoint(x,y).find(n=>n.classList&&n.classList.contains('it'));if(t)setHover(t)},160)}
 function setHover(t){if(t&&!hover){hmx=mx;hmy=my}hover=t;const p=t?byId(t.dataset.id):null;const team=p?TEAM[p.s]:null;if(team)document.body.dataset.team=team;else delete document.body.dataset.team}
 orbit.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const t=e.target.closest('.it');if(t&&t!==hover)setHover(t)});
-orbit.addEventListener('pointerout',e=>{const t=e.target.closest('.it');if(t&&t===hover&&!(e.relatedTarget&&t.contains(e.relatedTarget)))setHover(null)});
+orbit.addEventListener('pointerout',e=>{if(e.pointerType==='touch')return;const t=e.target.closest('.it');if(t&&t===hover&&!(e.relatedTarget&&t.contains(e.relatedTarget)))setHover(null)});
 orbit.addEventListener('focusin',e=>{const t=e.target.closest('.it');if(t&&t.matches(':focus-visible'))setHover(t)});
 orbit.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches(':focus-visible'))setHover(null)});
+orbit.addEventListener('contextmenu',e=>e.preventDefault());
 orbit.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.id){e.preventDefault();go(e.target.dataset.id)}});
 
 /* grid */
