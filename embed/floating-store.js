@@ -1,5 +1,5 @@
 /* Floating Store embed · one script tag turns a Shopify store into the DESRT CLUB floating orbit store.
-   <script src="https://webbuildmedia.github.io/desrtclub/embed/floating-store.js"
+   <script src="https://webbuildmedia.github.io/floating-store/floating-store.js"
            data-brand="DESRT CLUB" data-logo="https://cdn.shopify.com/.../logo.png"
            data-bg="#dcdcdc" data-sphere="#8a8a8a" data-ink="#141414" data-button="#1c1c1c"
            data-accents="BYU:#c5cfe8:#1c3fd8, Utah:#e6c9c6:#d12b2b"
