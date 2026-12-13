@@ -40,6 +40,10 @@ Upload the logo and carousel photos under Content → Files in Shopify and use t
 | `data-note` | Small text bottom right of the wheel. |
 | `data-ship-note`, `data-empty-bag` | Copy under the add button and in the empty bag. |
 | `data-grain-speed` | Milliseconds between grain frames. Default 115. Higher is calmer. |
+| `data-products` | URL of a products JSON in Shopify's `/products.json` shape. Use it outside Shopify or for demos. |
+| `data-demo` | `true` keeps the bag in memory and disables checkout. For demos and static sites without a Shopify cart. |
+
+Live demo: **webbuildmedia.github.io/desrtclub/demo/** is a plain default style store for a fictional brand (HALFLIGHT) with the one tag added; **/demo/before.html** is the same page without it.
 
 ### Popup text
 

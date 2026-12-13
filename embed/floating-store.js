@@ -23,13 +23,21 @@ const ig=(D('ig')||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const
 const pop=Object.assign({join:'New drops, restocks and offers before they sell out. No spam.',contact:'Questions about sizing, an order or a collab.',returns:'<p>Email us with your order number before sending anything back.</p>',faq:'<details><summary>How do I pick a size?</summary><p>Everything is unisex and cut oversized. Size down for a closer fit.</p></details>',bagNote:'Shipping and taxes are calculated at checkout.',note:''},U.popups||{});
 if(D('note'))pop.note=D('note');
 
+if((D('demo')||'')==='true'||U.demo){const C={items:[],item_count:0,total_price:0,currency:'USD'};const real=window.fetch.bind(window);const byVid={};window.__fsDemoIndex=p=>p.forEach(pr=>pr.variants.forEach(v=>byVid[v.id]={pr,v}));
+ window.fetch=(u,o)=>{const s=String(u);if(!/^\/cart(\.js|\/add\.js|\/change\.js)/.test(s))return real(u,o);
+  if(s.includes('/add.js')){const it=JSON.parse(o.body).items[0];const k=byVid[it.id];const line=C.items.find(l=>l.id===it.id);if(line)line.quantity+=1;else C.items.push({id:it.id,product_title:k?k.pr.title:'Item',variant_title:k?k.v.title:'',quantity:1,price:k?k.v.price:0,image:k?k.pr.images[0]:''})}
+  if(s.includes('/change.js')){const b=JSON.parse(o.body);const l=C.items[b.line-1];if(l){l.quantity=b.quantity;if(l.quantity<1)C.items.splice(b.line-1,1)}}
+  C.items.forEach(l=>l.final_line_price=l.price*l.quantity);C.item_count=C.items.reduce((a,l)=>a+l.quantity,0);C.total_price=C.items.reduce((a,l)=>a+l.final_line_price,0);
+  return Promise.resolve({json:()=>Promise.resolve(JSON.parse(JSON.stringify(C)))})}}
 function mount(products){
+ if(window.__fsDemoIndex)window.__fsDemoIndex(products);
  const st=document.createElement('style');st.textContent=CSS+`\n:root{--bg:${D('bg')||'#dcdcdc'};--sphere:${D('sphere')||'#8a8a8a'};--ink:${D('ink')||'#141414'};--dark:${D('button')||'#1c1c1c'}}\n`+Object.keys(accents).map(k=>`body[data-team=${k}]{--bg:${accents[k].bg};--sphere:${accents[k].glow};--sphere-a:.75}`).join('\n')+`\nbody>*:not(.fs-root){display:none!important}`;
  document.head.appendChild(st);
  const social=(D('instagram')||ig.length)?`<section class="social" aria-label="${brand} on Instagram"><div class="shead"><a class="caps" href="https://www.instagram.com/${D('instagram')||''}" target="_blank" rel="noopener">Follow <u>@${D('instagram')||brand}</u></a><span class="mono">${D('socialLabel')||'Worn by the club'}</span></div><div class="reel" id="reel"><div class="track" id="track"></div></div><div class="slinks">${D('instagram')?`<a class="pill mono" href="https://www.instagram.com/${D('instagram')}" target="_blank" rel="noopener"><span>Instagram</span><span>↗</span></a>`:''}${D('tiktok')?`<a class="pill mono" href="${D('tiktok')}" target="_blank" rel="noopener"><span>TikTok</span><span>↗</span></a>`:''}${D('x')?`<a class="pill mono" href="${D('x')}" target="_blank" rel="noopener"><span>X</span><span>↗</span></a>`:''}${D('linkedin')?`<a class="pill mono" href="${D('linkedin')}" target="_blank" rel="noopener"><span>LinkedIn</span><span>↗</span></a>`:''}</div></section>`:'';
  const root=document.createElement('div');root.className='fs-root';
  root.innerHTML=SHELL.replace('__LOGO__',logo?`<img src="${logo}" alt="${brand}">`:`<span>${brand.toUpperCase()}</span>`).replace('__NOTE__',pop.note?`<div class="note" id="note">${pop.note}</div>`:'').replace('__SOCIAL__',social).replace('__YEAR__',new Date().getFullYear()).replace('__BRAND__',brand).replace('__BAGNOTE__',pop.bagNote).replace('__JOIN__',pop.join).replace('__CONTACT__',pop.contact).replace('__RETURNS__',pop.returns).replace('__FAQ__',pop.faq);
  document.body.appendChild(root);
+ if((D('demo')||'')==='true'||U.demo){const co=root.querySelector('#checkout');co.href='#';co.onclick=e=>{e.preventDefault();co.textContent='Demo store · checkout would open Shopify';setTimeout(()=>co.textContent='Checkout',2200)}}
  document.body.style.background='var(--bg)';
  if(!document.querySelector('link[href*="fonts.googleapis.com/css2?family=Syncopate"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter+Tight:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap';document.head.appendChild(l)}
  const types=[...new Set(products.map(p=>p.type).filter(Boolean))];
@@ -47,7 +55,7 @@ function fromShopify(j){return (j.products||[]).map(p=>{const opts=(p.options||[
   variants:p.variants.map(v=>({id:v.id,title:v.title,options:[v.option1,v.option2,v.option3].filter(x=>x!=null),available:v.available!==false,price:Math.round(parseFloat(v.price)*100)}))}})}
 async function boot(){
  if(U.products){mount(U.products);return}
- const coll=D('collection')||'all';const url=coll==='all'?'/products.json?limit=250':'/collections/'+coll+'/products.json?limit=250';
+ const coll=D('collection')||'all';const url=D('products')||(coll==='all'?'/products.json?limit=250':'/collections/'+coll+'/products.json?limit=250');
  try{const r=await fetch(url,{headers:{Accept:'application/json'}});const j=await r.json();mount(fromShopify(j))}catch(e){console.error('Floating Store: could not load products',e)}
 }
 function core(){

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HALFLIGHT</title>
+<meta name="claude:search" content="Demo of a plain, default style Shopify storefront for a fictional clothing brand called HALFLIGHT: announcement bar, header with menu and cart, hero banner, featured products grid, newsletter footer. This version has the one line Floating Store embed added, which turns it into the floating orbit store: grainy field, spinning product wheel, glass buttons, bag drawer and carousel.">
+<style>
+/* Deliberately plain: the look of an untouched default Shopify theme */
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 Helvetica,Arial,sans-serif;color:#121212;background:#fff}
+.bar{background:#121212;color:#fff;text-align:center;font-size:13px;padding:8px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;border-bottom:1px solid #e5e5e5}
+header nav a{margin:0 14px;color:#121212;text-decoration:none;font-size:14px}
+.brand{font-weight:700;letter-spacing:.08em;font-size:20px}
+.hero{height:460px;background:#e9e6df;display:grid;place-items:center;text-align:center}
+.hero h1{margin:0 0 10px;font-size:48px;font-weight:400}
+.hero a{display:inline-block;margin-top:14px;padding:14px 28px;background:#121212;color:#fff;text-decoration:none;font-size:14px}
+.sec{padding:60px 40px;max-width:1200px;margin:0 auto}
+.sec h2{font-weight:400;font-size:28px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;background:#f3f3f3;display:block}
+.card .t{margin-top:10px;font-size:14px}.card .p{font-size:14px;color:#555}
+footer{border-top:1px solid #e5e5e5;padding:40px;display:grid;grid-template-columns:1fr 1fr;gap:20px;font-size:14px}
+footer input{padding:12px;border:1px solid #ccc;width:260px}footer button{padding:12px 18px;background:#121212;color:#fff;border:0}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}header{padding:14px 18px}header nav{display:none}.sec{padding:40px 18px}footer{grid-template-columns:1fr;padding:30px 18px}}
+</style>
+</head>
+<body>
+<div class="bar">Free shipping over $100</div>
+<header><span class="brand">HALFLIGHT</span><nav><a href="#">Shop</a><a href="#">Hoodies</a><a href="#">Bottoms</a><a href="#">About</a></nav><span>Cart (0)</span></header>
+<section class="hero"><div><h1>Everyday heavyweights</h1><p>Fleece and cotton built to be worn in.</p><a href="#">Shop all</a></div></section>
+<section class="sec"><h2>Featured collection</h2><div class="grid" id="g"></div></section>
+<footer><div><strong>HALFLIGHT</strong><p>Salt Lake City, UT</p></div><div><p>Subscribe to our emails</p><input placeholder="Email"> <button>Subscribe</button></div></footer>
+<script>
+fetch('products.json').then(r=>r.json()).then(j=>{document.getElementById('g').innerHTML=j.products.map(p=>`<div class="card"><img src="${p.images[0].src}" alt=""><div class="t">${p.title}</div><div class="p">$${p.variants[0].price}</div></div>`).join('')});
+</script>
+<script src="../embed/floating-store.js"
+  data-brand="HALFLIGHT" data-logo="img/logo.png" data-core-logo="img/core.png"
+  data-bg="#dcdcdc" data-sphere="#8a8a8a"
+  data-accents="Fleece:#d6e2d3:#2f6b3f, Cotton:#f0dccd:#c75a2a"
+  data-instagram="halflight" data-ig="img/green-hoodie.webp|https://www.instagram.com/, img/orange-tee.webp|https://www.instagram.com/, img/olive-cap.webp|https://www.instagram.com/"
+  data-note="Salt Lake City · Est. 2026" data-ship-note="Ships in 3 to 5 days." data-products="products.json" data-demo="true" data-knockout="false"></script>
+</body>
+</html>
