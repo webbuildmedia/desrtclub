@@ -1,0 +1,183 @@
+{%- comment -%}
+Floating Store: the whole shop on one screen. Products come from the collection chosen in the
+section settings (defaults to all products). Accent (team) colours are blocks that match a product tag.
+{%- endcomment -%}
+{%- liquid
+  assign coll = collections[section.settings.collection]
+  if coll == blank or coll.products_count == 0
+    assign coll = collections.all
+  endif
+  assign brand = shop.name
+-%}
+<style>
+{%- for block in section.blocks -%}{%- if block.type == 'team' -%}
+body[data-team={{ block.id }}]{--bg:{{ block.settings.bg }};--sphere:{{ block.settings.glow }};--sphere-a:.75}
+{%- endif -%}{%- endfor -%}
+</style>
+
+<header class="top">
+ <button class="logo" id="home" aria-label="{{ brand | escape }} home">
+  {%- if section.settings.logo != blank -%}<img src="{{ section.settings.logo | image_url: width: 400 }}" width="{{ section.settings.logo.width }}" height="{{ section.settings.logo.height }}" alt="">{%- endif -%}
+  {%- if section.settings.show_wordmark -%}<span>{{ brand | upcase }}</span>{%- endif -%}
+ </button>
+ <div class="btns">
+  <button class="rb" id="menuBtn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path id="menuIco" d="M12 5v14M5 12h14"/></svg></button>
+  <button class="rb" id="bagBtn" aria-label="Bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.2 11h10.4l2-8H6.4"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><span class="n" id="bagN"></span></button>
+ </div>
+</header>
+<nav class="dock" aria-label="View">
+ <button class="rb" id="vOrbit" aria-label="Orbit view" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.4"/><path d="M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/></svg></button>
+ <button class="rb" id="vGrid" aria-label="Grid view" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="8.5" cy="8.5" r="1.7"/><circle cx="15.5" cy="8.5" r="1.7"/><circle cx="8.5" cy="15.5" r="1.7"/><circle cx="15.5" cy="15.5" r="1.7"/></svg></button>
+</nav>
+{%- if section.settings.note != blank -%}<div class="note" id="note">{{ section.settings.note }}</div>{%- endif -%}
+
+<main id="orbit" class="orbit" aria-label="Product orbit"></main>
+<div class="hint mono" id="hint">Drag to spin · scroll to zoom · tap to shop</div>
+
+<section class="grid" id="grid" aria-label="All products">
+ <div class="ghead" id="chips"></div>
+ <div class="cards" id="cards"></div>
+ {%- assign ig_count = section.blocks | where: 'type', 'ig' | size -%}
+ {%- if ig_count > 0 -%}
+ <section class="social" aria-label="{{ brand }} on Instagram">
+  <div class="shead"><a class="caps" href="{{ section.settings.instagram_url }}" target="_blank" rel="noopener">Follow <u>@{{ section.settings.instagram_handle }}</u></a><span class="mono">{{ section.settings.social_label }}</span></div>
+  <div class="reel" id="reel"><div class="track" id="track"></div></div>
+  <div class="slinks">
+   {%- if section.settings.instagram_url != blank -%}<a class="pill mono" href="{{ section.settings.instagram_url }}" target="_blank" rel="noopener"><span>Instagram</span><span>↗</span></a>{%- endif -%}
+   {%- if section.settings.tiktok_url != blank -%}<a class="pill mono" href="{{ section.settings.tiktok_url }}" target="_blank" rel="noopener"><span>TikTok</span><span>↗</span></a>{%- endif -%}
+   {%- if section.settings.x_url != blank -%}<a class="pill mono" href="{{ section.settings.x_url }}" target="_blank" rel="noopener"><span>X</span><span>↗</span></a>{%- endif -%}
+   {%- if section.settings.other_url != blank -%}<a class="pill mono" href="{{ section.settings.other_url }}" target="_blank" rel="noopener"><span>{{ section.settings.other_label }}</span><span>↗</span></a>{%- endif -%}
+  </div>
+ </section>
+ {%- endif -%}
+ <div class="foot">
+  <button class="mono" data-open="faq">FAQ</button>
+  <button class="mono" data-open="join">Join the list</button>
+  <button class="mono" data-open="contact">Contact</button>
+  <button class="mono" data-open="returns">Returns</button>
+  {%- for link in linklists[section.settings.footer_menu].links -%}<a class="mono" href="{{ link.url }}">{{ link.title }}</a>{%- endfor -%}
+  <span class="mono" style="margin-left:auto;align-self:center;color:rgba(20,20,20,.5)">© {{ 'now' | date: '%Y' }} {{ brand }}</span>
+ </div>
+</section>
+
+<nav class="menu glass" id="menu" aria-label="Shop menu"></nav>
+<section class="pv" id="pv" aria-label="Product"></section>
+<div class="scrim" id="scrim"></div>
+<aside class="bag glass" id="bag" aria-label="Bag">
+ <div class="bh"><span class="caps">Bag</span><button class="x" data-close aria-label="Close bag">×</button></div>
+ <div class="lines" id="lines"></div>
+ <div id="bagFoot">
+  <div class="tot"><span>Subtotal</span><span id="sub"></span></div>
+  <p class="small" style="margin:2px 0 0">{{ section.settings.bag_note }}</p>
+  <a class="add caps" id="checkout" href="/checkout" style="display:grid;place-items:center;text-decoration:none;margin-top:12px">Checkout</a>
+ </div>
+</aside>
+<div class="modal glass" id="modal" role="dialog" aria-modal="true"></div>
+
+{%- comment -%} popup contents, cloned by the script {%- endcomment -%}
+<template id="m-join"><h2>Join the list</h2><p class="small">{{ section.settings.join_text }}</p>
+ {%- form 'customer' -%}<input type="hidden" name="contact[tags]" value="newsletter">{%- if form.posted_successfully? -%}<div class="ok" style="display:block">You are on the list.</div>{%- else -%}<label>Email<input type="email" name="contact[email]" required autocomplete="email"></label><button class="add caps">Notify me</button>{%- endif -%}{%- endform -%}</template>
+<template id="m-contact"><h2>Contact</h2><p class="small">{{ section.settings.contact_text }} {%- if shop.email != blank %} <a href="mailto:{{ shop.email }}">{{ shop.email }}</a>{%- endif -%}</p>
+ {%- form 'contact' -%}{%- if form.posted_successfully? -%}<div class="ok" style="display:block">Thanks, we got it.</div>{%- else -%}<label>Email<input type="email" name="contact[email]" required autocomplete="email"></label><label>Order number (optional)<input name="contact[order]"></label><label>Message<textarea name="contact[body]" required></textarea></label><button class="add caps">Submit</button>{%- endif -%}{%- endform -%}</template>
+<template id="m-returns"><h2>Returns</h2>{{ section.settings.returns_text }}</template>
+<template id="m-faq"><h2>FAQ</h2><div class="faqg">{{ section.settings.faq_text }}</div></template>
+
+<script>
+window.FS={
+ brand:{{ brand | json }},
+ initialHandle:{{ product.handle | json }},
+ money:{format:{{ shop.money_format | json }}},
+ settings:{
+  brand:{{ brand | json }},
+  logo:{{ section.settings.logo | image_url: width: 400 | json }},
+  coreLogo:{% if section.settings.core_logo != blank %}{{ section.settings.core_logo | image_url: width: 800 | json }}{% else %}{{ section.settings.logo | image_url: width: 800 | json }}{% endif %},
+  knockout:{{ section.settings.knockout | json }},
+  grainSpeed:{{ section.settings.grain_speed | json }},
+  shipNote:{{ section.settings.ship_note | json }},
+  soldOutNote:{{ section.settings.soldout_note | json }},
+  emptyBag:{{ section.settings.empty_bag | json }}
+ },
+ teams:{ {%- for block in section.blocks -%}{%- if block.type == 'team' -%}{{ block.id | json }}:{tag:{{ block.settings.tag | json }},label:{{ block.settings.label | json }}},{%- endif -%}{%- endfor -%} },
+ cats:[
+  {%- assign types = coll.products | map: 'product_type' | uniq -%}
+  {%- for block in section.blocks -%}{%- if block.type == 'team' -%}{{ block.id | json }},{%- endif -%}{%- endfor -%}
+  {%- for t in types -%}{%- if t != blank -%}{{ t | json }},{%- endif -%}{%- endfor -%}
+ ],
+ menu:[{%- for block in section.blocks -%}{%- if block.type == 'link' -%}{label:{{ block.settings.label | json }},go:{{ block.settings.url | prepend: 'url:' | json }}},{%- endif -%}{%- endfor -%}
+       {label:'FAQ',go:'m:faq'},{label:'Returns',go:'m:returns'},{label:'Contact',go:'m:contact'},{label:'Join the list',go:'m:join'}],
+ ig:[{%- for block in section.blocks -%}{%- if block.type == 'ig' and block.settings.image != blank -%}{src:{{ block.settings.image | image_url: width: 900 | json }},url:{{ block.settings.url | json }},alt:{{ block.settings.image.alt | json }}},{%- endif -%}{%- endfor -%}],
+ products:[
+ {%- for product in coll.products limit: 120 -%}
+  {
+   handle:{{ product.handle | json }},
+   title:{{ product.title | json }},
+   type:{{ product.type | json }},
+   tags:{{ product.tags | json }},
+   price:{{ product.price | json }},
+   priceVaries:{{ product.price_varies | json }},
+   available:{{ product.available | json }},
+   url:{{ product.url | json }},
+   description:{{ product.description | strip_html | truncate: 400 | json }},
+   descriptionHtml:{{ product.description | json }},
+   options:{{ product.options | json }},
+   images:[{%- for im in product.images limit: 6 -%}{{ im | image_url: width: 760 | json }},{%- endfor -%}],
+   variants:[{%- for v in product.variants -%}{id:{{ v.id }},title:{{ v.title | json }},options:{{ v.options | json }},available:{{ v.available | json }},price:{{ v.price }}},{%- endfor -%}]
+  },
+ {%- endfor -%}
+ ]
+};
+</script>
+<script src="{{ 'floating-store.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+ "name": "Floating store",
+ "settings": [
+  {"type":"header","content":"Products"},
+  {"type":"collection","id":"collection","label":"Collection to show","info":"Leave empty to show all products. Up to 120 products."},
+  {"type":"checkbox","id":"knockout","label":"Knock out white backgrounds","default":true,"info":"Turns product photos shot on pure white into floating cutouts in the browser. Turn off if your photos are already transparent PNG or WebP."},
+  {"type":"header","content":"Logo"},
+  {"type":"image_picker","id":"logo","label":"Header logo (transparent PNG)"},
+  {"type":"image_picker","id":"core_logo","label":"Centre logo object","info":"Transparent, roughly square. Falls back to the header logo."},
+  {"type":"checkbox","id":"show_wordmark","label":"Show store name next to the logo","default":false},
+  {"type":"text","id":"note","label":"Bottom right note","default":"Est. 2024"},
+  {"type":"header","content":"Texture"},
+  {"type":"range","id":"grain_speed","label":"Grain speed (ms between frames)","min":40,"max":300,"step":5,"default":115,"info":"Higher is slower."},
+  {"type":"header","content":"Social"},
+  {"type":"text","id":"instagram_handle","label":"Instagram handle (no @)"},
+  {"type":"url","id":"instagram_url","label":"Instagram link"},
+  {"type":"url","id":"tiktok_url","label":"TikTok link"},
+  {"type":"url","id":"x_url","label":"X link"},
+  {"type":"text","id":"other_label","label":"Other link label"},
+  {"type":"url","id":"other_url","label":"Other link"},
+  {"type":"text","id":"social_label","label":"Carousel caption","default":"Worn by the club"},
+  {"type":"link_list","id":"footer_menu","label":"Extra footer links"},
+  {"type":"header","content":"Copy"},
+  {"type":"text","id":"ship_note","label":"Under the add button","default":"Ships in 5 to 10 days. Tracking emailed when it leaves."},
+  {"type":"text","id":"soldout_note","label":"Sold out note","default":"Join the list and we will email you when this restocks."},
+  {"type":"text","id":"empty_bag","label":"Empty bag line","default":"Start with a hoodie. They go first."},
+  {"type":"text","id":"bag_note","label":"Bag footer note","default":"Shipping and taxes are calculated at checkout."},
+  {"type":"textarea","id":"join_text","label":"Join the list text","default":"New drops, restocks and offers before they sell out. No spam."},
+  {"type":"textarea","id":"contact_text","label":"Contact text","default":"Questions about sizing, an order or a collab."},
+  {"type":"richtext","id":"returns_text","label":"Returns","default":"<p>Unworn items with tags can be returned within 30 days.</p>"},
+  {"type":"richtext","id":"faq_text","label":"FAQ","default":"<p><strong>Sizing</strong> Everything is unisex and cut oversized.</p>"}
+ ],
+ "blocks": [
+  {"type":"team","name":"Accent colour","settings":[
+   {"type":"text","id":"label","label":"Label","default":"Team"},
+   {"type":"text","id":"tag","label":"Product tag or type that triggers it","info":"Products with this tag (or product type) glow this colour on hover, and get a filter chip."},
+   {"type":"color","id":"bg","label":"Field colour","default":"#e6c9c6"},
+   {"type":"color","id":"glow","label":"Glow colour","default":"#d12b2b"}
+  ]},
+  {"type":"ig","name":"Carousel photo","settings":[
+   {"type":"image_picker","id":"image","label":"Photo (4:5 works best)"},
+   {"type":"url","id":"url","label":"Link (the Instagram post)"}
+  ]},
+  {"type":"link","name":"Menu link","settings":[
+   {"type":"text","id":"label","label":"Label"},
+   {"type":"url","id":"url","label":"Link"}
+  ]}
+ ],
+ "presets":[{"name":"Floating store"}]
+}
+{% endschema %}

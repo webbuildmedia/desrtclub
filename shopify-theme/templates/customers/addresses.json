@@ -1,0 +1,11 @@
+{
+ "sections": {
+  "main": {
+   "type": "fs-content",
+   "settings": {}
+  }
+ },
+ "order": [
+  "main"
+ ]
+}

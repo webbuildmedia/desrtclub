@@ -1,0 +1,86 @@
+[
+ {
+  "name": "theme_info",
+  "theme_name": "Floating Store",
+  "theme_version": "1.0.0",
+  "theme_author": "WebBuild Media",
+  "theme_documentation_url": "https://github.com/webbuildmedia/desrtclub",
+  "theme_support_url": "https://github.com/webbuildmedia/desrtclub"
+ },
+ {
+  "name": "Colours",
+  "settings": [
+   {
+    "type": "color",
+    "id": "color_bg",
+    "label": "Field (page background)",
+    "default": "#dcdcdc"
+   },
+   {
+    "type": "color",
+    "id": "color_sphere",
+    "label": "Sphere behind the orbit",
+    "default": "#8a8a8a"
+   },
+   {
+    "type": "range",
+    "id": "sphere_opacity",
+    "label": "Sphere strength",
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "default": 40,
+    "unit": "%"
+   },
+   {
+    "type": "range",
+    "id": "grain_opacity",
+    "label": "Film grain strength",
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "default": 55,
+    "unit": "%"
+   },
+   {
+    "type": "color",
+    "id": "color_ink",
+    "label": "Text",
+    "default": "#141414"
+   },
+   {
+    "type": "color",
+    "id": "color_button",
+    "label": "Buttons",
+    "default": "#1c1c1c"
+   },
+   {
+    "type": "color",
+    "id": "color_glass",
+    "label": "Glass panels",
+    "default": "#ffffff"
+   },
+   {
+    "type": "color",
+    "id": "color_shadow",
+    "label": "Shadows",
+    "default": "#000000"
+   }
+  ]
+ },
+ {
+  "name": "Brand",
+  "settings": [
+   {
+    "type": "image_picker",
+    "id": "favicon",
+    "label": "Favicon"
+   },
+   {
+    "type": "image_picker",
+    "id": "logo",
+    "label": "Logo for content pages"
+   }
+  ]
+ }
+]

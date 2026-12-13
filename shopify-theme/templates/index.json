@@ -1,0 +1,11 @@
+{
+ "sections": {
+  "main": {
+   "type": "floating-store",
+   "settings": {}
+  }
+ },
+ "order": [
+  "main"
+ ]
+}

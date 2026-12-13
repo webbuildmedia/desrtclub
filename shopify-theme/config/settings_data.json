@@ -1,0 +1,12 @@
+{
+ "current": {
+  "color_bg": "#dcdcdc",
+  "color_sphere": "#8a8a8a",
+  "sphere_opacity": 40,
+  "grain_opacity": 55,
+  "color_ink": "#141414",
+  "color_button": "#1c1c1c",
+  "color_glass": "#ffffff",
+  "color_shadow": "#000000"
+ }
+}
