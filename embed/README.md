@@ -22,6 +22,10 @@ Or add a **Custom Liquid** section on the home page and paste the same tag there
 
 Upload the logo and carousel photos under Content → Files in Shopify and use those URLs.
 
+## What it picks up on its own
+
+With no attributes at all, the tag reads the store's products, variants, prices, stock and photos from Shopify; finds the logo the current theme shows in its header (and uses it as the centre object); takes the brand name from the store; and finds Instagram, TikTok, X and LinkedIn links in the theme's footer. The attributes below only override or add to that.
+
 ## Attributes (all optional)
 
 | Attribute | What it does |
