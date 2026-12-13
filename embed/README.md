@@ -33,7 +33,11 @@ With no attributes at all, the tag reads the store's products, variants, prices,
 | `data-brand` | Store name. Defaults to the page title. |
 | `data-logo` | Transparent PNG for the header. Also used as the centre object unless `data-core-logo` is set. |
 | `data-core-logo` | Transparent, roughly square image floating in the middle of the wheel. |
-| `data-bg`, `data-sphere`, `data-ink`, `data-button` | Field colour, sphere colour, text colour, button colour. |
+| `data-bg`, `data-sphere`, `data-ink`, `data-button` | Field (base background) colour, sphere colour, text colour, button colour. |
+| `data-sphere-opacity` | Sphere strength, 0 to 1. Default .42. |
+| `data-grain-tint` | Hex colour the film grain is built from. Default neutral grey, which reads as pure texture on any field. A warm tint (`#8a7a66`) or a cool one (`#6f7a8a`) colours the grain itself. |
+| `data-grain-opacity` | Grain strength, 0 to 1. Default .55. |
+| `data-mode` | `dark` flips the glass, buttons and text for a dark field colour. |
 | `data-accents` | Comma list of `Label:field:glow[:tag]`. Products tagged with the label (or the optional tag) glow those colours on hover and get a filter chip. |
 | `data-collection` | Collection handle to show. Default `all`. Up to 250 products. |
 | `data-knockout` | `true` (default) turns photos on pure white into cutouts in the browser. Set `false` if your photos are already transparent. |
